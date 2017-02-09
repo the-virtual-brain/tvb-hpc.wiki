@@ -12,7 +12,9 @@ TVB allows free combination of time-stepping integration scheme and neural mass 
 
 In TVB, this is done with arrays of shape `(..., n_svar, n_node, n_mode)`. Unfortunately, this isn't very friendly to SIMD instructions. Better would be `(..., n_svar, n_mode, n_node)` so that data to which the same expression will be computed are linear in memory. Even better is `(..., n_node / chunk_size, n_svar, n_mode, chunk_size)` where `chunk_size` is the SIMD vector width (min 8 for AVX2, min 32 for CUDA), because it minimizes access to global memory.
 
-For example, the Jansen-Rit model has 6 state variables. Ignoring noise, we compute a complex R^6 -> R^6 function per node in the network. Taking advantage of SIMD for AVX2, this will be a R^48 -> R^48, requiring 
+For example, the Jansen-Rit model has 6 state variables. Ignoring noise, we compute a complex R^6 -> R^6 function per node in the network. Taking advantage of SIMD for AVX2, this will be a R^48 -> R^48.
+
+For most cases, models can be implemented in chunked fashion using homogeneous parameters: most simulations do not vary parameters per node and those that do vary even multiple parameters per node usually use a handful of points in parameter space corresponding to different dynamical regimes.  At runtime, nodes with same dynamical regime can be grouped into a chunk, while parameters are free to vary across chunks.
 
 ## History
 
