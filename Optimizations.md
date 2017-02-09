@@ -1,0 +1,27 @@
+Some techniques to discuss and employ. Different techniques may be applicable for different use cases, 
+
+1. Single simulation
+2. Parallel parameter sweep
+3. Log probability evaluation (for parameter inference)
+
+## Specialize
+
+TVB allows free combination of time-stepping integration scheme and neural mass model, as well as history and coupling function, with the runtime cost of temporaries and extra function calls. It would be useful to either by-hand or by compiler templates to remove this cost, having specialized code per combination.
+
+## Neural mass model derivatives / diffusion coefficients
+
+In TVB, this is done with arrays of shape `(..., n_svar, n_node, n_mode)`. Unfortunately, this isn't very friendly to SIMD instructions. Better would be `(..., n_svar, n_mode, n_node)` so that data to which the same expression will be computed are linear in memory. Even better is `(..., n_node / chunk_size, n_svar, n_mode, chunk_size)` where `chunk_size` is the SIMD vector width (min 8 for AVX2, min 32 for CUDA), because it minimizes access to global memory.
+
+For example, the Jansen-Rit model has 6 state variables. Ignoring noise, we compute a complex R^6 -> R^6 function per node in the network. Taking advantage of SIMD for AVX2, this will be a R^48 -> R^48, requiring 
+
+## History
+
+Implementation of time delays can be optimized in a number of ways, 
+
+1. use sparse evaluation of delays
+1. resample state at lower frequency internally
+1. interpolate when querying to further lower sampling frequency
+1. step nodes as far as possible in time given delays
+1. if distributed, replicate nodes across hosts to raise effect min delay
+1. use `chunk_size` samples to lower overhead of lookup
+1. blocked approach as in matrix multiplication
