@@ -27,3 +27,9 @@ Implementation of time delays can be optimized in a number of ways,
 1. if distributed, replicate nodes across hosts to raise effect min delay
 1. use `chunk_size` samples to lower overhead of lookup
 1. blocked approach as in matrix multiplication
+
+# OpenMP 
+
+OpenMP is our baseline API. We should explore especially the SIMD clauses, where they work well or not across compilers.
+
+GCC 6.3 for example generates AVX512 instructions for SIMD declared functions which is great, but it does so even for `-march=native` on architectures not having that instruction set.
