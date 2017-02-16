@@ -28,8 +28,16 @@ Implementation of time delays can be optimized in a number of ways,
 1. use `chunk_size` samples to lower overhead of lookup
 1. blocked approach as in matrix multiplication
 
-# OpenMP 
+## OpenMP 
 
 OpenMP is our baseline API. We should explore especially the SIMD clauses, where they work well or not across compilers.
 
 GCC 6.3 for example generates AVX512 instructions for SIMD declared functions which is great, but it does so even for `-march=native` on architectures not having that instruction set.
+
+## Issues to keep in mind
+
+### False sharing
+
+cf [Intel page](https://software.intel.com/en-us/articles/avoiding-and-identifying-false-sharing-among-threads)
+
+Occurs when two or more threads (e.g. OpenMP threads for `#pragma omp parallel for`) modify data on the same cache line.  In cases where that might happen, it be preferable to allocate structures aligned on cache line size (?), ensuring that if two threads work on adjacent blocks, they are guaranteed to have distinct cache lines.
