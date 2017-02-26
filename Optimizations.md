@@ -20,6 +20,7 @@ For most cases, models can be implemented in chunked fashion using homogeneous p
 
 Implementation of time delays can be optimized in a number of ways, 
 
+1. don't use ring buffer, assume flat and realloc as required (avoid all those integer modulos)
 1. use sparse evaluation of delays
 1. resample state at lower frequency internally
 1. interpolate when querying to further lower sampling frequency
