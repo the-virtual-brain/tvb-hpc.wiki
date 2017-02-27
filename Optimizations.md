@@ -53,44 +53,6 @@ memory use, though in practice (e.g. `sim515k.py`) the cost is memory bound
 (hypothesis) in the same way as a sparse matrix vector multiplication by
 effectively random memory access.
 
-## Targets
-
-Now using [Loopy](Loopy), we can target a reasonable set of architectures
-without too much effort.
-
-### C / OpenMP
-
-For non-AVX CPUs without an OpenCL implementation or hosts without anything
-but a C compiler.
-
-We should explore especially the OpenMP SIMD clauses, where they work well or
-not across compilers, 
-
-GCC 6.3 for example generates AVX512 instructions for SIMD declared functions
-which is great, but it does so even for `-march=native` on architectures not
-having that instruction set.
-
-### ISPC
-
-Intel's ISPC allows fine grained control over SIMD vectorized parallelism
-and multicore parallelism. It targets mainly Intel architectures, and should
-especially useful for Xeon Phi.
-
-### OpenCL
-
-OpenCL is a good choice where drivers are available. 
-
-- MacOS always has OpenCL 1.1 avail, OK
-- Intel CL for Core/Xeon CPUs, Linux & Windows, quite good
-- NVIDIA CL w/ CUDA Driver, OK
-- AMD APP SDK, provides CL for older CPUs, also OK
-
-Notable exceptions (why u no cl?)
-
-- POWER8
-- Xeon Phi
-
-
 ## Issues to keep in mind
 
 ### False sharing
